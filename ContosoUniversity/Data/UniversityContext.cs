@@ -1,5 +1,5 @@
 ﻿using ContosoUniversity.Models;
-using Microsoft.E
+using Microsoft.EntityFrameworkCore;
 namespace ContosoUniversity.Data
 {
 	public class UniversityContext
