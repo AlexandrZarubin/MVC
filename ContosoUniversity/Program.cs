@@ -1,3 +1,5 @@
+using ContosoUniversity.Data;
+using Microsoft.EntityFrameworkCore;
 namespace ContosoUniversity
 {
     public class Program
@@ -9,7 +11,10 @@ namespace ContosoUniversity
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
-            var app = builder.Build();
+            builder.Services.AddDbContext<ContosoUniversity.Data.UniversityContext>(options =>
+	options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+			var app = builder.Build();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
@@ -18,7 +23,12 @@ namespace ContosoUniversity
                 // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
-
+            //////////
+                IServiceScope scope=app.Services.CreateScope();
+            IServiceProvider services=scope.ServiceProvider;
+            ContosoUniversity.Data.UniversityContext context = services.GetRequiredService<UniversityContext>();
+            DbInitializer.Initialize(context);
+            /////////
             app.UseHttpsRedirection();
             app.UseStaticFiles();
 
@@ -29,7 +39,7 @@ namespace ContosoUniversity
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
-
+            
             app.Run();
         }
     }
